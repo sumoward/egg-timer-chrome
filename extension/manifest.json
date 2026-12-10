@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
   "name": "Egg, exactly — Egg Timer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Soft, medium or hard. A simple egg timer that keeps counting when you close the popup.",
   "minimum_chrome_version": "120",
-  "permissions": ["alarms", "storage", "notifications"],
+  "permissions": ["alarms", "storage", "notifications", "offscreen"],
   "background": { "service_worker": "background.js", "type": "module" },
   "action": {
     "default_title": "Egg, exactly",

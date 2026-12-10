@@ -3,6 +3,7 @@ import { PRESETS, restoreState, reconcile, remaining, transition } from './timer
 const FINISH = 'egg-finish';
 const TICK = 'egg-badge';
 const NOTICE = 'egg-ready';
+const ALARM_PAGE = 'offscreen.html';
 // All events share a queue so double clicks and alarm/message races cannot lose state.
 let queue = Promise.resolve();
 const enqueue = (work) => {
@@ -10,6 +11,34 @@ const enqueue = (work) => {
   queue = result.catch(console.error);
   return result;
 };
+
+async function alarmContext() {
+  return (await chrome.runtime.getContexts({
+    contextTypes: ['OFFSCREEN_DOCUMENT'], documentUrls: [chrome.runtime.getURL(ALARM_PAGE)],
+  }))[0];
+}
+
+async function syncAudio(state) {
+  const context = await alarmContext();
+  if (!state.alerting) {
+    if (context) await chrome.offscreen.closeDocument();
+    return;
+  }
+  if (!context) {
+    await chrome.offscreen.createDocument({ url: ALARM_PAGE, reasons: ['AUDIO_PLAYBACK'],
+      justification: 'Play the egg timer alarm until the user acknowledges it.' });
+  }
+  const result = await chrome.runtime.sendMessage({ target: 'egg-alarm', type: 'play' });
+  if (!result?.ok) throw new Error(result?.error || 'Alarm audio did not start.');
+}
+
+async function openCompletionWindow() {
+  const url = chrome.runtime.getURL('popup.html');
+  const existing = (await chrome.windows.getAll({ populate: true }))
+    .find(window => window.tabs?.some(tab => tab.url === url));
+  if (existing) return chrome.windows.update(existing.id, { focused: true });
+  return chrome.windows.create({ url, type: 'popup', width: 420, height: 680, focused: true });
+}
 
 async function syncEffects(state) {
   if (state.status === 'running') {
@@ -24,9 +53,10 @@ async function syncEffects(state) {
     await chrome.alarms.clear(FINISH);
     await chrome.alarms.clear(TICK);
   }
-  const badge = state.status === 'running' ? String(Math.ceil(remaining(state) / 60000))
+  const badge = state.alerting ? '!' : state.status === 'running'
+    ? (remaining(state) < 60000 ? '<1' : String(Math.ceil(remaining(state) / 60000)))
     : state.status === 'paused' ? 'Ⅱ' : state.status === 'done' ? '✓' : '';
-  await chrome.action.setBadgeBackgroundColor({ color: state.status === 'done' ? '#48634b' : '#924325' });
+  await chrome.action.setBadgeBackgroundColor({ color: state.alerting ? '#af2418' : state.status === 'done' ? '#48634b' : '#924325' });
   await chrome.action.setBadgeText({ text: badge });
   await chrome.action.setTitle({ title: state.status === 'done'
     ? 'Your egg is ready — cool it in ice water!'
@@ -41,19 +71,28 @@ async function handle(action = { type: 'get' }) {
   // Commit completion before notifying: worker restarts must not send it twice.
   await chrome.storage.local.set({ timer: state });
   await syncEffects(state);
+  let deliveryFailed = false;
+  try {
+    await syncAudio(state);
+  } catch (error) {
+    deliveryFailed = state.alerting;
+    console.warn('Egg alarm audio unavailable:', error.message);
+  }
   if (previous.status === 'running' && expired.status === 'done') {
     try {
       await chrome.notifications.create(NOTICE, {
         type: 'basic', iconUrl: 'icons/egg-128.png', title: 'Your egg is ready!',
         message: `${PRESETS[previous.preset].label} egg, just right. Move it to ice water for 2 minutes.`,
-        priority: 2,
+        priority: 2, requireInteraction: true, silent: true, buttons: [{ title: 'Stop alarm' }],
       });
     } catch (error) {
-      // The finished state and badge still work if OS notifications are blocked.
+      deliveryFailed = true;
       console.warn('Egg notification unavailable:', error.message);
     }
   }
-  if (action.type === 'reset' || action.type === 'start') await chrome.notifications.clear(NOTICE);
+  if (!state.alerting) await chrome.notifications.clear(NOTICE);
+  // If either alert channel fails, show the timer in a focused window as well.
+  if (deliveryFailed) await openCompletionWindow().catch(console.error);
   return state;
 }
 
@@ -70,5 +109,14 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 });
 chrome.runtime.onInstalled.addListener(() => enqueue(() => handle()));
 chrome.runtime.onStartup.addListener(() => enqueue(() => handle()));
+chrome.notifications.onClicked.addListener((id) => {
+  if (id === NOTICE) enqueue(async () => { await handle({ type: 'acknowledge' }); await openCompletionWindow(); });
+});
+chrome.notifications.onButtonClicked.addListener((id) => {
+  if (id === NOTICE) enqueue(() => handle({ type: 'acknowledge' }));
+});
+chrome.notifications.onClosed.addListener((id, byUser) => {
+  if (id === NOTICE && byUser) enqueue(() => handle({ type: 'acknowledge' }));
+});
 // Chrome can discard alarms across restarts; restore them on every worker wake.
 enqueue(() => handle());

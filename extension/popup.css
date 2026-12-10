@@ -1,6 +1,6 @@
-:root { color-scheme: light; --ink:#30281f; --muted:#746a5b; --paper:#faf7ef; --orange:#994526; --line:#e1d9c9; }
+:root { color-scheme: light; --ink:#30281f; --muted:#665c4f; --paper:#faf7ef; --orange:#994526; --line:#8a7e6b; }
 * { box-sizing:border-box; }
-body { width:380px; margin:0; background:var(--paper); color:var(--ink); font:13px/1.5 "Trebuchet MS",Arial,sans-serif; }
+body { width:380px; max-width:100vw; margin:0; background:var(--paper); color:var(--ink); font:13px/1.5 "Trebuchet MS",Arial,sans-serif; }
 main { padding:14px 24px 10px; }
 header { display:flex; align-items:center; gap:9px; font-size:9px; letter-spacing:1.5px; font-weight:700; }
 .brand-mark { display:grid; place-items:center; height:27px; width:27px; border:1px solid var(--ink); border-radius:50%; font:italic bold 22px Georgia,serif; letter-spacing:-2px; padding-right:3px; }
@@ -30,8 +30,8 @@ button { font:inherit; cursor:pointer; }
 #texture { font-weight:700; }
 #status { color:var(--muted); }
 #countdown { font:normal 58px/1.25 Georgia,serif; font-variant-numeric:tabular-nums; letter-spacing:-3px; text-align:center; padding:2px 0 4px; }
-.progress { background:#e8e1d3; height:4px; border-radius:4px; overflow:hidden; }
-#progress-fill { width:0; height:100%; background:var(--orange); transition:width .25s linear; }
+.progress { background:#8a7e6b; height:4px; border-radius:4px; overflow:hidden; }
+#progress-fill { width:0; height:100%; background:#3c2419; transition:width .25s linear; }
 #timer-hint { text-align:center; font-size:10px; color:var(--muted); margin:8px -4px 10px; min-height:15px; }
 .controls { display:flex; gap:8px; }
 #primary { display:flex; justify-content:space-between; align-items:center; flex:1; background:var(--orange); color:#fffaf0; border:1px solid var(--orange); border-radius:9px; padding:10px 15px; font-weight:700; font-size:12px; }
@@ -50,4 +50,6 @@ body[data-status="done"] #countdown { color:#48634b; }
 body[data-status="done"] #progress-fill { background:#48634b; }
 #error { color:#922e1c; font-size:11px; margin:10px 0 0; }
 [hidden] { display:none !important; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+@media (max-width:379px) { main { padding-left:14px; padding-right:14px; } header { letter-spacing:1px; } h1 { font-size:34px; } .timer-top { flex-wrap:wrap; gap:4px; } }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }

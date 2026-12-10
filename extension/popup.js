@@ -5,6 +5,12 @@ let state = initialState();
 let busy = false;
 let ready = false;
 let syncingExpiry = false;
+let lastAnnouncement = '';
+
+function primaryAction() {
+  return state.status === 'done' ? (state.alerting ? 'acknowledge' : 'reset')
+    : { idle:'start', running:'pause', paused:'resume' }[state.status];
+}
 
 function render() {
   const ms = remaining(state);
@@ -20,6 +26,16 @@ function render() {
   $('#texture').textContent = PRESETS[state.preset].texture;
   $('#countdown').textContent = formatTime(ms);
   $('#countdown').setAttribute('aria-label', `${formatTime(ms)} remaining`);
+  const seconds = Math.ceil(ms / 1000);
+  const announcedTime = seconds > 60 ? `${Math.ceil(seconds / 60)} minutes remaining`
+    : seconds > 10 ? 'Less than one minute remaining'
+    : seconds > 5 ? '10 seconds remaining' : seconds > 0 ? '5 seconds remaining' : 'Your egg is ready';
+  const announcement = state.status === 'running' ? announcedTime
+    : state.status === 'done' ? 'Your egg is ready. Cool it in ice water.' : '';
+  if (announcement !== lastAnnouncement) {
+    $('#time-announcement').textContent = announcement;
+    lastAnnouncement = announcement;
+  }
   const progress = Math.min(100, Math.max(0, 100 * (1 - ms / (PRESETS[state.preset].seconds * 1000))));
   $('#progress-fill').style.width = `${progress}%`;
   $('.progress').setAttribute('aria-valuenow', String(Math.round(progress)));
@@ -30,7 +46,7 @@ function render() {
     paused:'The timer is paused. Your eggs are still cooking!',
     done:'All done! Cool your eggs in ice water for 2 minutes.',
   }[state.status];
-  const labels = { idle:'Start cooking', running:'Pause timer', paused:'Resume timer', done:'Cook another' };
+  const labels = { idle:'Start cooking', running:'Pause timer', paused:'Resume timer', done:state.alerting ? 'Stop alarm' : 'Cook another' };
   $('#primary').textContent = labels[state.status];
   const arrow = document.createElement('span');
   arrow.setAttribute('aria-hidden', 'true');
@@ -77,7 +93,7 @@ $('#primary').addEventListener('keydown', (event) => {
 });
 $('#primary').addEventListener('click', (event) => {
   if (event.detail > 1) return;
-  send({ idle:'start', running:'pause', paused:'resume', done:'reset' }[state.status]);
+  send(primaryAction());
 });
 $('#reset').addEventListener('click', () => send('reset'));
 chrome.storage.onChanged.addListener((changes, area) => {

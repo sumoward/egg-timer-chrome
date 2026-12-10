@@ -6,11 +6,21 @@ function fakeChrome(stored) {
   const events = {};
   const alarms = new Map();
   const notices = [];
+  const windows = [];
+  let audioOpen = false;
   const storage = { timer: stored };
   const event = name => ({ addListener(fn) { events[name] = fn; } });
   return {
     events, alarmsMap: alarms, notices,
-    runtime: { onMessage: event('message'), onInstalled: event('installed'), onStartup: event('startup') },
+    runtime: { onMessage: event('message'), onInstalled: event('installed'), onStartup: event('startup'),
+      getURL: path => `chrome-extension://test/${path}`,
+      getContexts: async () => audioOpen ? [{ contextType: 'OFFSCREEN_DOCUMENT' }] : [],
+      sendMessage: async () => ({ ok: true }),
+    },
+    offscreen: { createDocument: async () => { audioOpen = true; }, closeDocument: async () => { audioOpen = false; } },
+    audioOpen: () => audioOpen,
+    windows: { getAll: async () => windows, update: async () => {}, create: async value => windows.push({ ...value, tabs: [{ url: value.url }] }) },
+    openedWindows: windows,
     alarms: {
       onAlarm: event('alarm'), get: async name => alarms.get(name),
       create: async (name, info) => alarms.set(name, { ...info, scheduledTime: info.when }),
@@ -18,7 +28,9 @@ function fakeChrome(stored) {
     },
     action: { setBadgeText: async () => {}, setBadgeBackgroundColor: async () => {}, setTitle: async () => {} },
     storage: { local: { get: async () => storage, set: async value => Object.assign(storage, value) } },
-    notifications: { create: async (id, data) => notices.push({ id, ...data }), clear: async () => {} },
+    notifications: { create: async (id, data) => notices.push({ id, ...data }), clear: async () => {},
+      onClicked: event('noticeClick'), onButtonClicked: event('noticeButton'), onClosed: event('noticeClosed'),
+    },
     read: () => storage.timer,
   };
 }
@@ -41,6 +53,8 @@ test('worker recreates lost alarms after restart and completes once', async () =
   const state = await api.send({ type:'get' });
   assert.equal(state.status, 'done');
   assert.equal(api.notices.length, 1);
+  assert.equal(api.audioOpen(), true);
+  assert.equal(api.notices[0].requireInteraction, true);
   assert.equal(api.alarmsMap.size, 0);
   await api.send({ type:'get' });
   assert.equal(api.notices.length, 1);
@@ -68,4 +82,28 @@ test('blocked notifications do not lose timer completion', async () => {
   api.notifications.create = async () => { throw new Error('OS notifications disabled'); };
   api.read().endsAt = Date.now() - 1;
   assert.equal((await api.send({ type:'get' })).status, 'done');
+  assert.equal(api.audioOpen(), true);
+  assert.equal(api.openedWindows.length, 1);
+});
+test('alarm is acknowledged without discarding completion; notification click opens the timer', async () => {
+  const api = await boot({ ...initialState(), status:'running', endsAt:Date.now() - 1 });
+  assert.equal(api.read().alerting, true);
+  assert.equal(api.audioOpen(), true);
+  api.events.noticeClick('egg-ready');
+  const state = await api.send({ type:'get' });
+  assert.equal(state.status, 'done');
+  assert.equal(state.alerting, false);
+  assert.equal(api.audioOpen(), false);
+  assert.equal(api.openedWindows.length, 1);
+});
+test('an audio failure opens a visible fallback; notification Stop acknowledges it', async () => {
+  const api = await boot({ ...initialState(), status:'running', endsAt:Date.now() + 10000 });
+  api.runtime.sendMessage = async () => ({ error: 'Audio blocked' });
+  api.read().endsAt = Date.now() - 1;
+  await api.send({ type:'get' });
+  assert.equal(api.openedWindows.length, 1);
+  assert.equal(api.notices.length, 1);
+  api.events.noticeButton('egg-ready', 0);
+  assert.equal((await api.send({ type:'get' })).alerting, false);
+  assert.equal(api.audioOpen(), false);
 });

@@ -12,6 +12,6 @@ Keep the extracted folder: Chrome loads the extension from there. After download
 
 **Soft: 6 min · Medium: 8 min · Hard: 11 min.** Use large fridge-cold eggs, a gentle boil, and a 2-minute ice bath afterwards.
 
-The timer continues when the popup closes. Keep Chrome open and your device awake to receive an on-time notification. Enable Chrome notifications in your operating system and disable Do Not Disturb if you want desktop alerts. No separate audible alarm is included.
+The timer continues when the popup closes. Keep Chrome open, your device awake and your speakers audible. At completion a bell repeats and a desktop notification stays until acknowledged (where supported by the OS). Choose **Stop alarm** in the timer or notification to silence it. Clicking the notification also opens the timer and stops the bell; dismissing it stops the bell too. If an alert channel fails, a timer window opens as a visible fallback. Enable Chrome notifications in your OS and disable Do Not Disturb for desktop alerts.
 
 To remove the extension and its saved timer, click **Remove** on chrome://extensions.

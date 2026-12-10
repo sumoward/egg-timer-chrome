@@ -26,11 +26,12 @@ These starting points assume **large, fridge-cold eggs lowered into already-boil
 ## What it does
 
 - Select a preset, start, pause/resume, or reset. Reset before changing a running preset.
-- Close and reopen the popup without losing your countdown. The toolbar badge shows remaining minutes, a pause mark, or a completion tick.
-- Get a desktop notification when your eggs are ready. The finished state remains visible until you reset it.
+- Close and reopen the popup without losing your countdown. The toolbar badge shows remaining minutes (`<1` in the last minute), a pause mark, or a red `!` while the alarm rings.
+- Hear a repeating three-note bell and get a persistent desktop notification when your eggs are ready. Click **Stop alarm** in the popup or notification, dismiss the notification, or click it to open the timer and stop the bell. The finished state stays visible until you choose **Cook another**.
+- If audio playback or notification delivery fails, a focused timer window provides a visible fallback.
 - Recover the stored deadline after a browser restart or a sleeping computer wakes.
 
-**Keep Chrome running while cooking.** Chrome alarms cannot wake a sleeping computer or alert while Chrome is fully closed; notifications arrive when Chrome next runs. Chrome may delay background alarms, and OS notification settings / Do Not Disturb can suppress desktop alerts. There is no custom alarm sound; any notification sound is controlled by your OS. Reopening the popup always checks the deadline.
+**Keep Chrome running while cooking, your device awake, and your speakers audible.** Chrome alarms cannot wake a sleeping computer or alert while Chrome is fully closed; alerts arrive when Chrome next runs. Chrome may delay background alarms, and OS notification settings / Do Not Disturb can suppress desktop alerts or override notification persistence. A bundled bell repeats until acknowledged, independently of OS notification sounds; muted system output will still silence it. Reopening the popup always checks the deadline. Opening the popup alone does not silence the bell: choose **Stop alarm**.
 
 ## Code & development
 
@@ -53,11 +54,11 @@ npm run package
 | `extension/popup.css` | Cream, terracotta and golden-yolk visual design |
 | `test/` | Timer edge cases and background lifecycle tests with a fake Chrome API |
 
-The background worker owns state in `chrome.storage.local`. An absolute deadline avoids drift when the popup closes or the worker is suspended. Every worker start restores missing alarms; completion is saved before sending a notification to avoid repeats. Pausing pauses the timer, **not the cooking**. The popup says so.
+The background worker owns state in `chrome.storage.local`. An absolute deadline avoids drift when the popup closes or the worker is suspended. Every worker start restores missing alarms; completion is saved before sending a notification to avoid repeats. A persisted acknowledgment flag keeps the bell active across worker restarts until dismissed, with playback in a Manifest V3 offscreen document. Screen readers receive time updates at minute boundaries and in the final ten seconds, not a continuous per-second announcement. Pausing pauses the timer, **not the cooking**. The popup says so.
 
 `npm test` runs deterministic logic / mocked API tests, not a real Chrome UI test. For a manual check, load the extension, exercise all presets, start a timer, close/reopen the popup, pause/resume, and let a full preset finish with desktop notifications enabled. Confirm `00:00`, the completion badge, and one notification. A sleeping computer should recover its deadline on waking, not restart from the preset.
 
-CI runs the same checks and uploads the ready-to-load ZIP as a workflow artifact. Icons are original and can be regenerated with `python3 scripts/generate_icons.py` (standard library only).
+CI runs the same checks and uploads the ready-to-load ZIP as a workflow artifact. Icons and the bell are original: regenerate them with `python3 scripts/generate_icons.py` and `python3 scripts/generate_alarm.py` (standard library only).
 
 ## Privacy & permissions
 
@@ -66,5 +67,6 @@ All data stays on your device. No host permissions, browsing history, analytics 
 - `storage`: remember your selection and timer across popup / worker / browser restarts.
 - `alarms`: finish the timer while the popup is closed.
 - `notifications`: tell you when your eggs are ready.
+- `offscreen`: play the alarm bell while the popup is closed; closed again when acknowledged.
 
 MIT licensed. This project is independent and is not affiliated with Google.

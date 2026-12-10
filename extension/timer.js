@@ -5,7 +5,7 @@ export const PRESETS = Object.freeze({
 });
 
 export const initialState = (preset = 'soft') => ({
-  preset, status: 'idle', remainingMs: PRESETS[preset].seconds * 1000, endsAt: null,
+  preset, status: 'idle', remainingMs: PRESETS[preset].seconds * 1000, endsAt: null, alerting: false,
 });
 
 export function restoreState(value) {
@@ -17,7 +17,8 @@ export function restoreState(value) {
     return initialState();
   }
   return { preset: value.preset, status: value.status, remainingMs: value.remainingMs,
-    endsAt: value.status === 'running' ? value.endsAt : null };
+    endsAt: value.status === 'running' ? value.endsAt : null,
+    alerting: value.status === 'done' && value.alerting === true };
 }
 
 export function remaining(state, now = Date.now()) {
@@ -26,7 +27,7 @@ export function remaining(state, now = Date.now()) {
 
 export function reconcile(state, now = Date.now()) {
   return state.status === 'running' && remaining(state, now) === 0
-    ? { ...state, status: 'done', remainingMs: 0, endsAt: null } : state;
+    ? { ...state, status: 'done', remainingMs: 0, endsAt: null, alerting: true } : state;
 }
 
 export function transition(input, action, now = Date.now()) {
@@ -47,6 +48,7 @@ export function transition(input, action, now = Date.now()) {
       return state.status === 'paused'
         ? { ...state, status: 'running', endsAt: now + state.remainingMs } : state;
     case 'reset': return initialState(state.preset);
+    case 'acknowledge': return { ...state, alerting: false };
     default: throw new Error('Unknown timer action.');
   }
 }

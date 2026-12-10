@@ -8,9 +8,9 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const extension = path.join(root, 'extension');
 const manifest = JSON.parse(await readFile(path.join(extension, 'manifest.json'), 'utf8'));
 assert.equal(manifest.manifest_version, 3);
-assert.deepEqual(manifest.permissions.toSorted(), ['alarms', 'notifications', 'storage']);
+assert.deepEqual(manifest.permissions.toSorted(), ['alarms', 'notifications', 'offscreen', 'storage']);
 assert.equal(manifest.host_permissions, undefined, 'No access to websites needed');
-for (const file of [manifest.background.service_worker, manifest.action.default_popup, ...Object.values(manifest.icons)]) {
+for (const file of [manifest.background.service_worker, manifest.action.default_popup, 'offscreen.html', 'audio/alarm.wav', ...Object.values(manifest.icons)]) {
   await access(path.join(extension, file));
 }
 for (const file of await readdir(extension)) {

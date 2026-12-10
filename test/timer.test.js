@@ -35,6 +35,15 @@ test('expiration takes priority over pause and is never negative', () => {
   assert.equal(transition(running, { type: 'pause' }, 900000).status, 'done');
   assert.equal(remaining(running, 900000), 0);
 });
+test('completion rings until acknowledged, preserving the done state', () => {
+  const running = transition(initialState(), { type: 'start' }, 1000);
+  const done = transition(running, { type: 'get' }, 361000);
+  assert.equal(done.alerting, true);
+  const acknowledged = transition(done, { type: 'acknowledge' }, 362000);
+  assert.equal(acknowledged.status, 'done');
+  assert.equal(acknowledged.alerting, false);
+  assert.equal(transition(acknowledged, { type: 'reset' }).status, 'idle');
+});
 test('persisted running state survives restore; malformed state is discarded', () => {
   const running = transition(initialState('hard'), { type: 'start' }, 1000);
   assert.deepEqual(restoreState(JSON.parse(JSON.stringify(running))), running);

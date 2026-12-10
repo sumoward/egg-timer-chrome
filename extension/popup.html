@@ -19,6 +19,7 @@
     <section class="timer" aria-label="Egg timer">
       <div class="timer-top"><span id="texture">Runny &amp; golden</span><span id="status" role="status">Ready to cook</span></div>
       <div id="countdown" role="timer" aria-label="6 minutes remaining">06:00</div>
+      <p id="time-announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
       <div class="progress" role="progressbar" aria-label="Cooking progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-fill"></div></div>
       <p id="timer-hint">Lower your eggs into boiling water, then start.</p>
       <div class="controls"><button type="button" id="primary" disabled>Start cooking <span aria-hidden="true">→</span></button><button type="button" id="reset" hidden>Reset</button></div>
