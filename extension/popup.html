@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Egg, exactly</title>
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body>
+  <main>
+    <header><span class="brand-mark" aria-hidden="true">e.</span><span>THE LITTLE KITCHEN TIMER</span><span class="edition">01</span></header>
+    <section class="intro"><p class="eyebrow">GOOD THINGS TAKE MINUTES</p><h1>Egg, <em>exactly.</em></h1><p>Your egg. Just the way you like it.</p></section>
+    <fieldset id="presets"><legend>How do you like yours?</legend>
+      <button type="button" class="preset selected" data-preset="soft" aria-pressed="true"><span class="egg soft" aria-hidden="true"><i></i></span><strong>Soft</strong><span>6 min</span></button>
+      <button type="button" class="preset" data-preset="medium" aria-pressed="false"><span class="egg medium" aria-hidden="true"><i></i></span><strong>Medium</strong><span>8 min</span></button>
+      <button type="button" class="preset" data-preset="hard" aria-pressed="false"><span class="egg hard" aria-hidden="true"><i></i></span><strong>Hard</strong><span>11 min</span></button>
+    </fieldset>
+    <section class="timer" aria-label="Egg timer">
+      <div class="timer-top"><span id="texture">Runny &amp; golden</span><span id="status" role="status">Ready to cook</span></div>
+      <div id="countdown" role="timer" aria-label="6 minutes remaining">06:00</div>
+      <div class="progress" role="progressbar" aria-label="Cooking progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-fill"></div></div>
+      <p id="timer-hint">Lower your eggs into boiling water, then start.</p>
+      <div class="controls"><button type="button" id="primary" disabled>Start cooking <span aria-hidden="true">→</span></button><button type="button" id="reset" hidden>Reset</button></div>
+      <p id="error" role="alert" hidden></p>
+    </section>
+    <aside class="recipe"><span class="recipe-number" aria-hidden="true">!</span><div><strong>A little prep, a better egg.</strong><p>Use large, fridge-cold eggs. Keep a gentle boil, then cool in ice water for 2 minutes.</p></div></aside>
+    <footer><span class="dot" aria-hidden="true"></span><span id="footer-note">Keeps timing when you close this popup.</span></footer>
+  </main>
+</body>
+</html>

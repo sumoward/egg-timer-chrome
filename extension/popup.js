@@ -1,0 +1,81 @@
+import { PRESETS, initialState, remaining, formatTime } from './timer.js';
+
+const $ = (selector) => document.querySelector(selector);
+let state = initialState();
+let busy = false;
+let ready = false;
+let syncingExpiry = false;
+
+function render() {
+  const ms = remaining(state);
+  const isActive = state.status === 'running' || state.status === 'paused';
+  document.body.dataset.status = state.status;
+  for (const button of document.querySelectorAll('[data-preset]')) {
+    const selected = button.dataset.preset === state.preset;
+    button.classList.toggle('selected', selected);
+    button.setAttribute('aria-pressed', String(selected));
+    button.disabled = !ready || busy || isActive;
+  }
+  $('#texture').textContent = PRESETS[state.preset].texture;
+  $('#countdown').textContent = formatTime(ms);
+  $('#countdown').setAttribute('aria-label', `${formatTime(ms)} remaining`);
+  const progress = Math.min(100, Math.max(0, 100 * (1 - ms / (PRESETS[state.preset].seconds * 1000))));
+  $('#progress-fill').style.width = `${progress}%`;
+  $('.progress').setAttribute('aria-valuenow', String(Math.round(progress)));
+  $('#status').textContent = { idle:'Ready to cook', running:'On the boil', paused:'Timer paused', done:'Time to tuck in' }[state.status];
+  $('#timer-hint').textContent = {
+    idle:'Lower your eggs into boiling water, then start.',
+    running:'A gentle boil. A little patience. A lovely egg.',
+    paused:'The timer is paused. Your eggs are still cooking!',
+    done:'All done! Cool your eggs in ice water for 2 minutes.',
+  }[state.status];
+  const labels = { idle:'Start cooking', running:'Pause timer', paused:'Resume timer', done:'Cook another' };
+  $('#primary').textContent = labels[state.status];
+  const arrow = document.createElement('span');
+  arrow.setAttribute('aria-hidden', 'true');
+  arrow.textContent = state.status === 'running' ? 'Ⅱ' : '→';
+  $('#primary').append(arrow);
+  $('#primary').disabled = !ready || busy;
+  $('#reset').hidden = !isActive;
+  $('#reset').disabled = busy;
+}
+
+async function send(type, preset) {
+  if (busy) return;
+  busy = true;
+  render();
+  try {
+    const result = await chrome.runtime.sendMessage({ target:'egg-timer', action:{ type, preset } });
+    if (!result?.state) throw new Error(result?.error || 'The timer is unavailable. Reopen the popup to try again.');
+    state = result.state;
+    ready = true;
+    $('#error').hidden = true;
+  } catch (error) {
+    $('#error').textContent = error.message;
+    $('#error').hidden = false;
+  } finally {
+    busy = false;
+    render();
+  }
+}
+
+for (const button of document.querySelectorAll('[data-preset]')) {
+  button.addEventListener('click', () => send('select', button.dataset.preset));
+}
+$('#primary').addEventListener('click', () => send({ idle:'start', running:'pause', paused:'resume', done:'reset' }[state.status]));
+$('#reset').addEventListener('click', () => send('reset'));
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && changes.timer?.newValue) {
+    state = changes.timer.newValue;
+    render();
+  }
+});
+setInterval(() => {
+  render();
+  if (state.status === 'running' && remaining(state) === 0 && !syncingExpiry && !busy) {
+    syncingExpiry = true;
+    send('get').finally(() => { syncingExpiry = false; });
+  }
+}, 250);
+render();
+send('get');

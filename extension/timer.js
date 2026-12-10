@@ -1,0 +1,57 @@
+export const PRESETS = Object.freeze({
+  soft: Object.freeze({ label: 'Soft', seconds: 360, texture: 'Runny & golden' }),
+  medium: Object.freeze({ label: 'Medium', seconds: 480, texture: 'A jammy centre' }),
+  hard: Object.freeze({ label: 'Hard', seconds: 660, texture: 'Firm all the way' }),
+});
+
+export const initialState = (preset = 'soft') => ({
+  preset, status: 'idle', remainingMs: PRESETS[preset].seconds * 1000, endsAt: null,
+});
+
+export function restoreState(value) {
+  if (!value || !Object.hasOwn(PRESETS, value.preset) ||
+      !['idle', 'running', 'paused', 'done'].includes(value.status) ||
+      !Number.isFinite(value.remainingMs) || value.remainingMs < 0 ||
+      value.remainingMs > PRESETS[value.preset].seconds * 1000 ||
+      (value.status === 'running' && (!Number.isFinite(value.endsAt) || value.endsAt <= 0))) {
+    return initialState();
+  }
+  return { preset: value.preset, status: value.status, remainingMs: value.remainingMs,
+    endsAt: value.status === 'running' ? value.endsAt : null };
+}
+
+export function remaining(state, now = Date.now()) {
+  return state.status === 'running' ? Math.max(0, state.endsAt - now) : state.remainingMs;
+}
+
+export function reconcile(state, now = Date.now()) {
+  return state.status === 'running' && remaining(state, now) === 0
+    ? { ...state, status: 'done', remainingMs: 0, endsAt: null } : state;
+}
+
+export function transition(input, action, now = Date.now()) {
+  const state = reconcile(input, now);
+  switch (action.type) {
+    case 'get': return state;
+    case 'select':
+      if (!Object.hasOwn(PRESETS, action.preset)) throw new Error('Choose a valid egg style.');
+      if (state.status === 'running' || state.status === 'paused') return state;
+      return initialState(action.preset);
+    case 'start':
+      return state.status === 'idle'
+        ? { ...state, status: 'running', endsAt: now + state.remainingMs } : state;
+    case 'pause':
+      return state.status === 'running'
+        ? { ...state, status: 'paused', remainingMs: remaining(state, now), endsAt: null } : state;
+    case 'resume':
+      return state.status === 'paused'
+        ? { ...state, status: 'running', endsAt: now + state.remainingMs } : state;
+    case 'reset': return initialState(state.preset);
+    default: throw new Error('Unknown timer action.');
+  }
+}
+
+export function formatTime(ms) {
+  const seconds = Math.ceil(Math.max(0, ms) / 1000);
+  return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+}

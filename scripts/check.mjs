@@ -1,0 +1,22 @@
+import { readFile, access, readdir } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const extension = path.join(root, 'extension');
+const manifest = JSON.parse(await readFile(path.join(extension, 'manifest.json'), 'utf8'));
+assert.equal(manifest.manifest_version, 3);
+assert.deepEqual(manifest.permissions.toSorted(), ['alarms', 'notifications', 'storage']);
+assert.equal(manifest.host_permissions, undefined, 'No access to websites needed');
+for (const file of [manifest.background.service_worker, manifest.action.default_popup, ...Object.values(manifest.icons)]) {
+  await access(path.join(extension, file));
+}
+for (const file of await readdir(extension)) {
+  if (file.endsWith('.js')) execFileSync(process.execPath, ['--check', path.join(extension, file)]);
+}
+const html = await readFile(path.join(extension, 'popup.html'), 'utf8');
+assert(!/\son\w+=|<script(?![^>]*\bsrc=)/i.test(html), 'Manifest V3 forbids inline scripts');
+for (const [, file] of html.matchAll(/(?:src|href)="([^"]+)"/g)) await access(path.join(extension, file));
+console.log('Extension manifest, packaged assets, CSP and JavaScript syntax checked.');
