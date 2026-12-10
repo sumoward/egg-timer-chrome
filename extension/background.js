@@ -92,7 +92,10 @@ async function handle(action = { type: 'get' }) {
       console.warn('Egg notification unavailable:', error.message);
     }
   }
-  if (!state.alerting) await chrome.notifications.clear(NOTICE);
+  if (!state.alerting) {
+    // Cleanup must not block starting/resetting when notifications are denied.
+    await chrome.notifications.clear(NOTICE).catch(error => console.warn('Egg notification cleanup unavailable:', error.message));
+  }
   // If either alert channel fails, show the timer in a focused window as well.
   if (deliveryFailed) await openCompletionWindow().catch(console.error);
   return state;

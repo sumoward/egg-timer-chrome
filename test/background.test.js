@@ -85,6 +85,14 @@ test('blocked notifications do not lose timer completion', async () => {
   assert.equal(api.audioOpen(), true);
   assert.equal(api.openedWindows.length, 1);
 });
+test('denied notification cleanup cannot lock timer controls', async () => {
+  const api = await boot();
+  api.notifications.clear = async () => { throw new Error('Notifications denied'); };
+  assert.equal((await api.send({ type:'get' })).status, 'idle');
+  assert.equal((await api.send({ type:'start' })).status, 'running');
+  assert.equal((await api.send({ type:'pause' })).status, 'paused');
+  assert.equal((await api.send({ type:'reset' })).status, 'idle');
+});
 test('alarm is acknowledged without discarding completion; notification click opens the timer', async () => {
   const api = await boot({ ...initialState(), status:'running', endsAt:Date.now() - 1 });
   assert.equal(api.read().alerting, true);
