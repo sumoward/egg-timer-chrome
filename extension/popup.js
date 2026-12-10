@@ -1,5 +1,10 @@
 import { PRESETS, initialState, remaining, formatTime } from './timer.js';
 
+// getCurrent is undefined in a toolbar popup; full tab/window views can reflow.
+chrome.tabs.getCurrent().then(tab => {
+  document.documentElement.dataset.context = tab ? 'tab' : 'toolbar';
+});
+
 const $ = (selector) => document.querySelector(selector);
 let state = initialState();
 let busy = false;
