@@ -14,7 +14,8 @@ function render() {
     const selected = button.dataset.preset === state.preset;
     button.classList.toggle('selected', selected);
     button.setAttribute('aria-pressed', String(selected));
-    button.disabled = !ready || busy || isActive;
+    button.disabled = !ready || isActive;
+    button.setAttribute('aria-disabled', String(busy || isActive));
   }
   $('#texture').textContent = PRESETS[state.preset].texture;
   $('#countdown').textContent = formatTime(ms);
@@ -35,13 +36,16 @@ function render() {
   arrow.setAttribute('aria-hidden', 'true');
   arrow.textContent = state.status === 'running' ? 'Ⅱ' : '→';
   $('#primary').append(arrow);
-  $('#primary').disabled = !ready || busy;
+  // Keep transiently busy controls focusable: disabling drops keyboard focus.
+  $('#primary').disabled = !ready;
+  $('#primary').setAttribute('aria-disabled', String(busy));
   $('#reset').hidden = !isActive;
-  $('#reset').disabled = busy;
+  $('#reset').setAttribute('aria-disabled', String(busy));
 }
 
 async function send(type, preset) {
   if (busy) return;
+  const focused = document.activeElement;
   busy = true;
   render();
   try {
@@ -56,6 +60,10 @@ async function send(type, preset) {
   } finally {
     busy = false;
     render();
+    // Reset intentionally hides its button; hand focus to the next action.
+    if (focused === $('#reset') && $('#reset').hidden && document.activeElement === document.body) {
+      $('#primary').focus();
+    }
   }
 }
 
