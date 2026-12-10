@@ -59,8 +59,8 @@ async function syncEffects(state) {
   await chrome.action.setBadgeBackgroundColor({ color: state.alerting ? '#af2418' : state.status === 'done' ? '#48634b' : '#924325' });
   await chrome.action.setBadgeText({ text: badge });
   await chrome.action.setTitle({ title: state.status === 'done'
-    ? 'Your egg is ready — cool it in ice water!'
-    : `Egg, exactly — ${PRESETS[state.preset].label.toLowerCase()}${state.status === 'running' ? ' egg cooking' : ''}` });
+    ? (state.phase === 'cool' ? 'Ice bath done — enjoy your eggs!' : 'Your egg is ready — start the ice bath!')
+    : `${state.phase === 'cool' ? 'Ice bath' : `${PRESETS[state.preset].label} egg`} — ${state.status}` });
 }
 
 async function handle(action = { type: 'get' }) {
@@ -78,11 +78,13 @@ async function handle(action = { type: 'get' }) {
     deliveryFailed = state.alerting;
     console.warn('Egg alarm audio unavailable:', error.message);
   }
-  if (previous.status === 'running' && expired.status === 'done') {
+  if (previous.status === 'running' && expired.status === 'done' && state.status === 'done' && state.alerting) {
     try {
       await chrome.notifications.create(NOTICE, {
-        type: 'basic', iconUrl: 'icons/egg-128.png', title: 'Your egg is ready!',
-        message: `${PRESETS[previous.preset].label} egg, just right. Move it to ice water for 2 minutes.`,
+        type: 'basic', iconUrl: 'icons/egg-128.png',
+        title: state.phase === 'cool' ? 'Ice bath finished!' : 'Your egg is ready!',
+        message: state.phase === 'cool' ? 'Two minutes in ice water, done. Enjoy your eggs!'
+          : `${PRESETS[previous.preset].label} egg, just right. Move it to ice water, then start the 2-minute ice bath timer.`,
         priority: 2, requireInteraction: true, silent: true, buttons: [{ title: 'Stop alarm' }],
       });
     } catch (error) {

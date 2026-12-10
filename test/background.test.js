@@ -107,3 +107,24 @@ test('an audio failure opens a visible fallback; notification Stop acknowledges 
   assert.equal((await api.send({ type:'get' })).alerting, false);
   assert.equal(api.audioOpen(), false);
 });
+test('cooking and ice bath have separate persisted deadlines and alerts', async () => {
+  const api = await boot({ ...initialState(), status:'running', endsAt:Date.now() - 1 });
+  assert.equal(api.notices[0].title, 'Your egg is ready!');
+  const before = Date.now();
+  const cooling = await api.send({ type:'cool' });
+  assert.equal(cooling.phase, 'cool');
+  assert.equal(cooling.status, 'running');
+  assert(cooling.endsAt >= before + 120000);
+  assert.equal(api.audioOpen(), false);
+  assert.equal(api.alarmsMap.get('egg-finish').scheduledTime, cooling.endsAt);
+  const restored = await boot(cooling);
+  assert.equal(restored.read().phase, 'cool');
+  assert.equal(restored.alarmsMap.get('egg-finish').scheduledTime, cooling.endsAt);
+  restored.read().endsAt = Date.now() - 1;
+  await restored.send({ type:'get' });
+  assert.equal(restored.notices.length, 1);
+  assert.equal(restored.notices[0].title, 'Ice bath finished!');
+  assert.equal(restored.audioOpen(), true);
+  await restored.send({ type:'acknowledge' });
+  assert.equal(restored.audioOpen(), false);
+});

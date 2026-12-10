@@ -1,4 +1,4 @@
-import { PRESETS, initialState, remaining, formatTime } from './timer.js';
+import { PRESETS, initialState, remaining, formatTime, durationMs } from './timer.js';
 
 // getCurrent is undefined in a toolbar popup; full tab/window views can reflow.
 chrome.tabs.getCurrent().then(tab => {
@@ -13,6 +13,7 @@ let syncingExpiry = false;
 let lastAnnouncement = '';
 
 function primaryAction() {
+  if (state.status === 'done' && state.phase === 'cook') return 'cool';
   return state.status === 'done' ? (state.alerting ? 'acknowledge' : 'reset')
     : { idle:'start', running:'pause', paused:'resume' }[state.status];
 }
@@ -28,7 +29,8 @@ function render() {
     button.disabled = !ready || isActive;
     button.setAttribute('aria-disabled', String(busy || isActive));
   }
-  $('#texture').textContent = PRESETS[state.preset].texture;
+  const cooling = state.phase === 'cool';
+  $('#texture').textContent = cooling ? '2-minute ice bath' : PRESETS[state.preset].texture;
   $('#countdown').textContent = formatTime(ms);
   $('#countdown').setAttribute('aria-label', `${formatTime(ms)} remaining`);
   const seconds = Math.ceil(ms / 1000);
@@ -36,22 +38,27 @@ function render() {
     : seconds > 10 ? 'Less than one minute remaining'
     : seconds > 5 ? '10 seconds remaining' : seconds > 0 ? '5 seconds remaining' : 'Your egg is ready';
   const announcement = state.status === 'running' ? announcedTime
-    : state.status === 'done' ? 'Your egg is ready. Cool it in ice water.' : '';
+    : state.status === 'done' ? (cooling ? 'Ice bath finished. Enjoy your eggs.' : 'Your egg is ready. Start the ice bath.') : '';
   if (announcement !== lastAnnouncement) {
     $('#time-announcement').textContent = announcement;
     lastAnnouncement = announcement;
   }
-  const progress = Math.min(100, Math.max(0, 100 * (1 - ms / (PRESETS[state.preset].seconds * 1000))));
+  const progress = Math.min(100, Math.max(0, 100 * (1 - ms / durationMs(state))));
   $('#progress-fill').style.width = `${progress}%`;
   $('.progress').setAttribute('aria-valuenow', String(Math.round(progress)));
-  $('#status').textContent = { idle:'Ready to cook', running:'On the boil', paused:'Timer paused', done:'Time to tuck in' }[state.status];
-  $('#timer-hint').textContent = {
+  $('#status').textContent = { idle:'Ready to cook', running:cooling ? 'Cooling down' : 'On the boil', paused:'Timer paused', done:cooling ? 'Ready to eat' : 'Ready for ice bath' }[state.status];
+  $('#timer-hint').textContent = (cooling ? {
+    running:'Keep your eggs in ice water until the bell rings.',
+    paused:'Timer paused. Your eggs are still cooling.',
+    done:'Ice bath done. Enjoy your eggs!',
+  } : {
     idle:'Lower your eggs into boiling water, then start.',
     running:'A gentle boil. A little patience. A lovely egg.',
     paused:'The timer is paused. Your eggs are still cooking!',
-    done:'All done! Cool your eggs in ice water for 2 minutes.',
-  }[state.status];
-  const labels = { idle:'Start cooking', running:'Pause timer', paused:'Resume timer', done:state.alerting ? 'Stop alarm' : 'Cook another' };
+    done:'Move eggs to ice water, then start the ice bath.',
+  })[state.status];
+  const labels = { idle:'Start cooking', running:'Pause timer', paused:'Resume timer',
+    done:!cooling ? 'Start 2-min ice bath' : state.alerting ? 'Stop alarm' : 'Cook another' };
   $('#primary').textContent = labels[state.status];
   const arrow = document.createElement('span');
   arrow.setAttribute('aria-hidden', 'true');
@@ -60,7 +67,8 @@ function render() {
   // Keep transiently busy controls focusable: disabling drops keyboard focus.
   $('#primary').disabled = !ready;
   $('#primary').setAttribute('aria-disabled', String(busy));
-  $('#reset').hidden = !isActive;
+  $('#reset').hidden = !isActive && !(state.status === 'done' && !cooling);
+  $('#reset').textContent = state.status === 'done' && state.alerting ? 'Stop alarm' : 'Reset';
   $('#reset').setAttribute('aria-disabled', String(busy));
 }
 
@@ -93,14 +101,19 @@ for (const button of document.querySelectorAll('[data-preset]')) {
 }
 // One intentional activation must not become Start followed by Pause, whether
 // the input is a pointer double-click or a held keyboard key.
-$('#primary').addEventListener('keydown', (event) => {
-  if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault();
-});
+for (const button of document.querySelectorAll('button')) {
+  button.addEventListener('keydown', (event) => {
+    if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault();
+  });
+}
 $('#primary').addEventListener('click', (event) => {
   if (event.detail > 1) return;
   send(primaryAction());
 });
-$('#reset').addEventListener('click', () => send('reset'));
+$('#reset').addEventListener('click', (event) => {
+  if (event.detail > 1) return;
+  send(state.status === 'done' && state.alerting ? 'acknowledge' : 'reset');
+});
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && changes.timer?.newValue) {
     state = changes.timer.newValue;

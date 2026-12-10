@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PRESETS, initialState, remaining, transition, restoreState, formatTime } from '../extension/timer.js';
+import { PRESETS, initialState, remaining, transition, restoreState, formatTime, durationMs } from '../extension/timer.js';
 
 test('shared presets are 6, 8 and 11 minutes from boiling water', () => {
   assert.deepEqual(Object.values(PRESETS).map(p => p.seconds), [360, 480, 660]);
@@ -55,4 +55,26 @@ test('time rounds up until the deadline', () => {
   assert.equal(formatTime(60001), '01:01');
   assert.equal(formatTime(1), '00:01');
   assert.equal(formatTime(0), '00:00');
+});
+test('ice bath starts explicitly after cooking, lasts two minutes, and cannot be restarted', () => {
+  const running = transition(initialState('medium'), { type:'start' }, 1000);
+  assert.deepEqual(transition(running, { type:'cool' }, 2000), running);
+  const done = transition(running, { type:'get' }, 481000);
+  assert.equal(done.phase, 'cook');
+  assert.equal(done.endsAt, null);
+  const cool = transition(done, { type:'cool' }, 500000);
+  assert.equal(cool.phase, 'cool');
+  assert.equal(cool.endsAt, 620000);
+  assert.equal(cool.alerting, false);
+  assert.equal(durationMs(cool), 120000);
+  assert.deepEqual(transition(cool, { type:'cool' }, 510000), cool);
+  const paused = transition(cool, { type:'pause' }, 530000);
+  assert.equal(paused.remainingMs, 90000);
+  assert.deepEqual(restoreState(paused), paused);
+  const resumed = transition(paused, { type:'resume' }, 600000);
+  const cooled = transition(resumed, { type:'get' }, 690000);
+  assert.equal(cooled.phase, 'cool');
+  assert.equal(cooled.alerting, true);
+  assert.equal(cooled.status, 'done');
+  assert.deepEqual(transition(cooled, { type:'reset' }), initialState('medium'));
 });
