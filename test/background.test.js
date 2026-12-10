@@ -65,9 +65,12 @@ test('worker recreates lost alarms after restart and completes once', async () =
   assert.equal(api.notices.length, 1);
 });
 test('overdue timer on boot notifies; an already-completed timer does not repeat', async () => {
-  const first = await boot({ ...initialState('hard'), status:'running', endsAt:Date.now() - 10000 });
+  const deadline = Date.now() - 64000;
+  const first = await boot({ ...initialState('hard'), status:'running', endsAt:deadline });
   assert.equal(first.read().status, 'done');
   assert.equal(first.notices.length, 1);
+  assert.equal(first.notices[0].eventTime, deadline);
+  assert(first.notices[0].message.startsWith(`Ready since ${new Date(deadline).toLocaleTimeString()}.`));
   const second = await boot(first.read());
   assert.equal(second.notices.length, 0);
 });

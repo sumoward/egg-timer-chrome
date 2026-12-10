@@ -34,6 +34,8 @@ These starting points assume **large, fridge-cold eggs lowered into already-boil
 
 **Keep Chrome running while cooking, your device awake, and your speakers audible.** Chrome alarms cannot wake a sleeping computer or alert while Chrome is fully closed; alerts arrive when Chrome next runs. Chrome may delay background alarms, and OS notification settings / Do Not Disturb can suppress desktop alerts or override notification persistence. A bundled bell repeats until acknowledged, independently of OS notification sounds; muted system output will still silence it. Reopening the popup always checks the deadline. Opening the popup alone does not silence the bell: choose **Stop alarm**.
 
+If Chrome was closed or asleep through the deadline, the late notification says **Ready since** the original finish time, not the time Chrome reopened. It cannot undo extra cooking time: keep Chrome running for an on-time alert.
+
 ## Code & development
 
 The `extension/` directory **is the complete app**. Load it directly; no bundling needed.

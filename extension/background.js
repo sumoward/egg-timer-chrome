@@ -85,11 +85,14 @@ async function handle(action = { type: 'get' }) {
   }
   if (previous.status === 'running' && expired.status === 'done' && state.status === 'done' && state.alerting) {
     try {
+      const readySince = now - previous.endsAt >= 5000
+        ? `Ready since ${new Date(previous.endsAt).toLocaleTimeString()}. ` : '';
       await chrome.notifications.create(NOTICE, {
         type: 'basic', iconUrl: 'icons/egg-128.png',
         title: state.phase === 'cool' ? 'Ice bath finished!' : 'Your egg is ready!',
-        message: state.phase === 'cool' ? 'Two minutes in ice water, done. Enjoy your eggs!'
-          : `${PRESETS[previous.preset].label} egg, just right. Move it to ice water, then start the 2-minute ice bath timer.`,
+        message: readySince + (state.phase === 'cool' ? 'Two minutes in ice water, done. Enjoy your eggs!'
+          : `${PRESETS[previous.preset].label} egg, just right. Move it to ice water, then start the 2-minute ice bath timer.`),
+        eventTime: previous.endsAt,
         priority: 2, requireInteraction: true, silent: true, buttons: [{ title: 'Stop alarm' }],
       });
     } catch (error) {
