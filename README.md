@@ -21,13 +21,13 @@ See [INSTALL.md](INSTALL.md) for details. No installation commands or Chrome Web
 | Medium | 8 minutes | 480 | A jammy centre |
 | Hard | 11 minutes | 660 | Firm all the way |
 
-These starting points assume **large, fridge-cold eggs lowered into already-boiling water**. Keep a gentle boil, start the timer when the eggs go in, then transfer to ice water for 2 minutes to stop cooking. Egg size, temperature, altitude and personal preference affect results. The ice bath is guidance, not a second countdown. Future apps in the collection should use these same presets and assumptions.
+These starting points assume **large, fridge-cold eggs lowered into already-boiling water**. Keep a gentle boil, start the timer when the eggs go in, then transfer to ice water for 2 minutes to stop cooking. Egg size, temperature, altitude and personal preference affect results. Start the separate 120-second ice-bath timer after transferring the eggs. Future apps in the collection should use these same presets and assumptions.
 
 ## What it does
 
 - Select a preset, start, pause/resume, or reset. Reset before changing a running preset.
 - Close and reopen the popup without losing your countdown. The toolbar badge shows remaining minutes (`<1` in the last minute), a pause mark, or a red `!` while the alarm rings.
-- Hear a repeating three-note bell and get a persistent desktop notification when your eggs are ready. Click **Stop alarm** in the popup or notification, dismiss the notification, or click it to open the timer and stop the bell. The finished state stays visible until you choose **Cook another**.
+- Hear a repeating three-note bell and get a persistent desktop notification at the end of each phase. Click **Stop alarm** in the popup or notification, dismiss the notification, or click it to open the timer and stop the bell. The finished state stays visible; after cooking you can start the ice bath, and after cooling you can choose **Cook another**.
 - If audio playback or notification delivery fails, a focused timer window provides a visible fallback.
 - After cooking, move the eggs into ice water and choose **Start 2-min ice bath**. This starts a separate persisted 120-second countdown (not an automatic step); its own bell and notification tell you when cooling is done. Starting it also stops the cooking alarm.
 - Recover the stored deadline after a browser restart or a sleeping computer wakes.
