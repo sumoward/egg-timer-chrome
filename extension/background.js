@@ -34,9 +34,14 @@ async function syncAudio(state) {
 
 async function openCompletionWindow() {
   const url = chrome.runtime.getURL('popup.html');
-  const existing = (await chrome.windows.getAll({ populate: true }))
-    .find(window => window.tabs?.some(tab => tab.url === url));
-  if (existing) return chrome.windows.update(existing.id, { focused: true });
+  // Our own contexts are visible without broad permission to read tab URLs.
+  const existing = (await chrome.runtime.getContexts({ contextTypes: ['TAB'], documentUrls: [url] }))[0];
+  if (existing) {
+    try {
+      await chrome.tabs.update(existing.tabId, { active: true });
+      return await chrome.windows.update(existing.windowId, { focused: true });
+    } catch { /* It may have closed between discovery and focus. */ }
+  }
   return chrome.windows.create({ url, type: 'popup', width: 420, height: 680, focused: true });
 }
 

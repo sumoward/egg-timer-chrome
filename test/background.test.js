@@ -7,6 +7,7 @@ function fakeChrome(stored) {
   const alarms = new Map();
   const notices = [];
   const windows = [];
+  const focusedWindows = [];
   let audioOpen = false;
   const storage = { timer: stored };
   const event = name => ({ addListener(fn) { events[name] = fn; } });
@@ -14,13 +15,17 @@ function fakeChrome(stored) {
     events, alarmsMap: alarms, notices,
     runtime: { onMessage: event('message'), onInstalled: event('installed'), onStartup: event('startup'),
       getURL: path => `chrome-extension://test/${path}`,
-      getContexts: async () => audioOpen ? [{ contextType: 'OFFSCREEN_DOCUMENT' }] : [],
+      getContexts: async filter => filter.contextTypes.includes('TAB')
+        ? windows.map((_, index) => ({ contextType:'TAB', windowId:index + 1, tabId:index + 10 }))
+        : audioOpen ? [{ contextType: 'OFFSCREEN_DOCUMENT' }] : [],
       sendMessage: async () => ({ ok: true }),
     },
     offscreen: { createDocument: async () => { audioOpen = true; }, closeDocument: async () => { audioOpen = false; } },
     audioOpen: () => audioOpen,
-    windows: { getAll: async () => windows, update: async () => {}, create: async value => windows.push({ ...value, tabs: [{ url: value.url }] }) },
+    tabs: { update: async () => {} },
+    windows: { update: async id => focusedWindows.push(id), create: async value => windows.push(value) },
     openedWindows: windows,
+    focusedWindows,
     alarms: {
       onAlarm: event('alarm'), get: async name => alarms.get(name),
       create: async (name, info) => alarms.set(name, { ...info, scheduledTime: info.when }),
@@ -135,4 +140,17 @@ test('cooking and ice bath have separate persisted deadlines and alerts', async 
   assert.equal(restored.audioOpen(), true);
   await restored.send({ type:'acknowledge' });
   assert.equal(restored.audioOpen(), false);
+});
+test('both phase notification clicks reuse one completion window without reading tab URLs', async () => {
+  const api = await boot({ ...initialState(), status:'running', endsAt:Date.now() - 1 });
+  api.events.noticeClick('egg-ready');
+  await api.send({ type:'get' });
+  assert.equal(api.openedWindows.length, 1);
+  await api.send({ type:'cool' });
+  api.read().endsAt = Date.now() - 1;
+  await api.send({ type:'get' });
+  api.events.noticeClick('egg-ready');
+  await api.send({ type:'get' });
+  assert.equal(api.openedWindows.length, 1);
+  assert.deepEqual(api.focusedWindows, [1]);
 });
