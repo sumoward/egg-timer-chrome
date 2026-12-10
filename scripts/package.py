@@ -11,4 +11,5 @@ with ZipFile(out / 'egg-timer-chrome.zip', 'w', ZIP_DEFLATED) as archive:
             archive.write(file, Path('egg-timer-chrome') / file.relative_to(root / 'extension'))
     archive.write(root / 'INSTALL.md', 'egg-timer-chrome/INSTALL.md')
     archive.write(root / 'LICENSE', 'egg-timer-chrome/LICENSE')
+    archive.write(root / 'README.md', 'egg-timer-chrome/README.md')
 print(out / 'egg-timer-chrome.zip')

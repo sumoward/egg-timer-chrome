@@ -70,7 +70,11 @@ async function send(type, preset) {
 for (const button of document.querySelectorAll('[data-preset]')) {
   button.addEventListener('click', () => send('select', button.dataset.preset));
 }
-$('#primary').addEventListener('click', () => send({ idle:'start', running:'pause', paused:'resume', done:'reset' }[state.status]));
+$('#primary').addEventListener('click', (event) => {
+  // A pointer double-click is one intent, not Start followed by Pause.
+  if (event.detail > 1) return;
+  send({ idle:'start', running:'pause', paused:'resume', done:'reset' }[state.status]);
+});
 $('#reset').addEventListener('click', () => send('reset'));
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && changes.timer?.newValue) {
