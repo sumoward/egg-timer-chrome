@@ -70,8 +70,12 @@ async function send(type, preset) {
 for (const button of document.querySelectorAll('[data-preset]')) {
   button.addEventListener('click', () => send('select', button.dataset.preset));
 }
+// One intentional activation must not become Start followed by Pause, whether
+// the input is a pointer double-click or a held keyboard key.
+$('#primary').addEventListener('keydown', (event) => {
+  if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault();
+});
 $('#primary').addEventListener('click', (event) => {
-  // A pointer double-click is one intent, not Start followed by Pause.
   if (event.detail > 1) return;
   send({ idle:'start', running:'pause', paused:'resume', done:'reset' }[state.status]);
 });
