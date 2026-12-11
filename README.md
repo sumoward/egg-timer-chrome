@@ -69,11 +69,15 @@ CI runs the same checks and uploads the ready-to-load ZIP as a workflow artifact
 
 ## Privacy & permissions
 
-All data stays on your device. No host permissions, browsing history, analytics or network calls.
+All data stays on your device. No host permissions, browsing history, analytics or network calls. The optional Buy Me a Coffee link opens a normal browser tab only when clicked.
 
 - `storage`: remember your selection and timer across popup / worker / browser restarts.
 - `alarms`: finish the timer while the popup is closed.
 - `notifications`: tell you when your eggs are ready.
 - `offscreen`: play the alarm bell while the popup is closed; closed again when acknowledged.
+
+## Support
+
+If this timer made your breakfast better, you can [buy me a coffee](https://buymeacoffee.com/sumoward). The popup has the same link; it opens in a new tab only when you click it.
 
 MIT licensed. This project is independent and is not affiliated with Google.

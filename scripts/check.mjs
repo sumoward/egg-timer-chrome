@@ -18,5 +18,8 @@ for (const file of await readdir(extension)) {
 }
 const html = await readFile(path.join(extension, 'popup.html'), 'utf8');
 assert(!/\son\w+=|<script(?![^>]*\bsrc=)/i.test(html), 'Manifest V3 forbids inline scripts');
-for (const [, file] of html.matchAll(/(?:src|href)="([^"]+)"/g)) await access(path.join(extension, file));
+for (const [, file] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
+  if (!file.startsWith('https://')) await access(path.join(extension, file));
+}
+assert(!/<(?:script|link|img|audio|iframe)[^>]+(?:src|href)="https?:/i.test(html), 'No remote code or assets');
 console.log('Extension manifest, packaged assets, CSP and JavaScript syntax checked.');

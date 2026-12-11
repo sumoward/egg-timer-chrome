@@ -10,7 +10,7 @@ The extension saves your selected egg preset and timer state (cooking or cooling
 
 The extension does **not collect or transmit personal data** to the developer or any third party. It contains no analytics, advertising, tracking, accounts, payment processing, or network requests. It does not read websites, browsing history, or page content. It does not sell or share user data.
 
-Saved timer information is used only to provide the timer and completion alerts. The alarm sound and all code and images are bundled in the extension; no remote code or media is downloaded by it.
+Saved timer information is used only to provide the timer and completion alerts. The alarm sound and all code and images are bundled in the extension; no remote code or media is downloaded by it. The popup's optional "Buy me a coffee" link opens buymeacoffee.com in a new browser tab only when you click it; the extension sends nothing to that site.
 
 ## Permissions
 
