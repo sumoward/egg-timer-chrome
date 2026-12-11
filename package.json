@@ -1,13 +1,15 @@
 {
   "name": "egg-timer-chrome",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "description": "A small, offline Manifest V3 egg timer. Day 1 of the egg timer collection.",
   "scripts": {
     "test": "node --test",
     "check": "node scripts/check.mjs",
-    "package": "python3 scripts/package.py"
+    "package": "python3 scripts/package.py",
+    "package:store": "python3 scripts/package_store.py",
+    "check:store": "python3 scripts/check_store.py"
   },
   "engines": { "node": ">=20" }
 }

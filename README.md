@@ -13,6 +13,10 @@ A little Chrome extension for a better breakfast. Pick **soft**, **medium** or *
 
 See [INSTALL.md](INSTALL.md) for details. No installation commands or Chrome Web Store account are needed. Chrome 120 or newer is required. This is an unpacked developer extension, not a Web Store release.
 
+## Chrome Web Store publishing
+
+The [publisher kit](store/README.md) contains copy-ready listing text, screenshots, permission/privacy answers and submission steps. Run `npm run package:store` to build a store-upload ZIP with the manifest at its root and a separate kit for the publisher. **Do not upload the unpacked-install ZIP above to the store.** The public [privacy policy](PRIVACY.md) describes local storage and the absence of data collection. Publication still requires the owner's developer account, registration and Google review; no store listing is live yet.
+
 ## Consistent cooking times
 
 | Style | Time | Seconds | Texture |
