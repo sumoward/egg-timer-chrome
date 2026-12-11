@@ -6,10 +6,10 @@ from pathlib import Path
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-manifest = json.loads((ROOT / 'extension/manifest.json').read_text())
-listing = json.loads((ROOT / 'store/listing.json').read_text())
+manifest = json.loads((ROOT / 'extension/manifest.json').read_text(encoding='utf-8'))
+listing = json.loads((ROOT / 'store/listing.json').read_text(encoding='utf-8'))
 version = manifest['version']
-assert json.loads((ROOT / 'package.json').read_text())['version'] == version
+assert json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version'] == version
 assert listing['name'] == manifest['name']
 assert listing['summary'] == manifest['description']
 assert len(listing['summary']) <= 132
@@ -35,7 +35,7 @@ for name in ['01-choose-your-egg.png', '02-cooking-countdown.png', '03-ice-bath.
     assert depth == 8 and color == (6 if name == 'icon-128.png' else 2), f'Incorrect PNG color mode: {name}'
 assert (ROOT / 'store/assets/icon-128.png').read_bytes() == (ROOT / 'extension/icons/egg-128.png').read_bytes()
 checksum = f'{hashlib.sha256(upload.read_bytes()).hexdigest()}  {upload.name}\n'
-assert (ROOT / 'dist/SHA256SUMS.txt').read_text() == checksum
+assert (ROOT / 'dist/SHA256SUMS.txt').read_text(encoding='utf-8') == checksum
 with ZipFile(ROOT / 'dist' / f'egg-timer-chrome-publishing-kit-{version}.zip') as kit:
     assert kit.read(upload.name) == upload.read_bytes()
     for name in ['README.md', 'LISTING.md', 'PRIVACY-ANSWERS.md', 'listing.json']:

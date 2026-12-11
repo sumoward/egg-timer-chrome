@@ -21,14 +21,14 @@ def write_zip(destination, files):
 
 def main():
     OUT.mkdir(exist_ok=True)
-    version = json.loads((ROOT / 'extension/manifest.json').read_text())['version']
+    version = json.loads((ROOT / 'extension/manifest.json').read_text(encoding='utf-8'))['version']
     upload = OUT / f'egg-timer-chrome-web-store-{version}.zip'
     files = {p.relative_to(ROOT / 'extension').as_posix(): p
              for p in (ROOT / 'extension').rglob('*') if p.is_file()}
     files['LICENSE'] = ROOT / 'LICENSE'
     write_zip(upload, files)
     digest = OUT / 'SHA256SUMS.txt'
-    digest.write_text(f'{hashlib.sha256(upload.read_bytes()).hexdigest()}  {upload.name}\n')
+    digest.write_text(f'{hashlib.sha256(upload.read_bytes()).hexdigest()}  {upload.name}\n', encoding='utf-8')
     kit_files = {p.relative_to(ROOT / 'store').as_posix(): p
                  for p in (ROOT / 'store').rglob('*') if p.is_file()}
     kit_files.update({upload.name: upload, 'SHA256SUMS.txt': digest,

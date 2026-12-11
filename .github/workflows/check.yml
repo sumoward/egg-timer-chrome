@@ -15,6 +15,14 @@ jobs:
       - run: npm run package
       - run: npm run package:store
       - run: npm run check:store
+      - name: Check store scripts without a UTF-8 default locale
+        env:
+          LC_ALL: C
+          PYTHONUTF8: '0'
+          PYTHONCOERCECLOCALE: '0'
+        run: |
+          python3 scripts/package_store.py
+          python3 scripts/check_store.py
       - uses: actions/upload-artifact@v4
         with:
           name: egg-timer-chrome
