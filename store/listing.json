@@ -1,0 +1,17 @@
+{
+  "name": "Egg, exactly — Egg Timer",
+  "summary": "Soft, medium or hard. A simple egg timer that keeps counting when you close the popup.",
+  "language": "English",
+  "homepage_url": "https://github.com/sumoward/egg-timer-chrome",
+  "support_url": "https://github.com/sumoward/egg-timer-chrome/issues",
+  "privacy_policy_url": "https://github.com/sumoward/egg-timer-chrome/blob/master/PRIVACY.md",
+  "single_purpose": "Help users time boiled eggs, from a selected cooking preset through an explicitly started two-minute ice bath, with local countdowns and completion alerts.",
+  "remote_code": false,
+  "collects_user_data": false,
+  "permission_justifications": {
+    "alarms": "Schedule cooking and ice-bath completion and refresh the remaining-time badge while the popup is closed or the extension service worker is suspended. The absolute deadline is restored after a worker or browser restart.",
+    "storage": "Save the selected preset and current timer state in chrome.storage.local on the user's device so closing the popup or restarting Chrome does not reset the timer. This information is not transmitted or synced.",
+    "notifications": "Display local cooking and ice-bath completion notifications, with a Stop alarm button and click-to-open behavior. No promotional notifications are sent.",
+    "offscreen": "Create a Chrome offscreen document with the AUDIO_PLAYBACK reason to play the bundled repeating completion bell while the popup is closed. The document closes when the user acknowledges the alarm. No microphone, recording, network audio or remote code is used."
+  }
+}
