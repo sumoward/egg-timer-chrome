@@ -33,6 +33,8 @@ Keep Chrome running, your device awake and your speakers audible. An extension c
 
 Requires Chrome 120 or newer. One cooking/ice-bath sequence at a time.
 
+Enjoying it? An optional “Buy me a coffee” link in the popup supports development. It opens only when you click it.
+
 ## Other listing fields
 
 | Field | Value |
