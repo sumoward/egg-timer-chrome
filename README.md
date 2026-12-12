@@ -1,5 +1,10 @@
 # Egg, exactly
 
+[![Check extension](https://github.com/sumoward/egg-timer-chrome/actions/workflows/check.yml/badge.svg)](https://github.com/sumoward/egg-timer-chrome/actions/workflows/check.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-1f7a4c.svg)](LICENSE)
+[![Wiki](https://img.shields.io/badge/Docs-Wiki-2b6777.svg)](https://github.com/sumoward/egg-timer-chrome/wiki)
+[![Learning Lab](https://img.shields.io/badge/Lab-sumoward.github.io-1f7a4c.svg)](https://sumoward.github.io)
+
 A little Chrome extension for a better breakfast. Pick **soft**, **medium** or **hard**, lower your eggs into boiling water, and start the timer.
 
 **Day 1 of the egg timer collection.** Built with plain JavaScript, HTML and CSS: no framework, build step, remote assets, account or tracking.
@@ -75,6 +80,14 @@ All data stays on your device. No host permissions, browsing history, analytics 
 - `alarms`: finish the timer while the popup is closed.
 - `notifications`: tell you when your eggs are ready.
 - `offscreen`: play the alarm bell while the popup is closed; closed again when acknowledged.
+
+## Documentation
+
+- **[GitHub Wiki](https://github.com/sumoward/egg-timer-chrome/wiki)** — Setup, architecture, cooking presets, and FAQ
+- **[Architecture](docs/ARCHITECTURE.md)** — MV3 service worker & offscreen audio diagram
+- **[Install Guide](INSTALL.md)** — Detailed unpacked Chrome installation steps
+- **[Privacy Policy](PRIVACY.md)** — Local storage and permissions summary
+- **[Changelog](CHANGELOG.md)** — Version history and documentation updates
 
 ## Support
 
