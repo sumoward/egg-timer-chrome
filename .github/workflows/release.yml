@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm test
+      - run: npm run check
+      - run: npm run package
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          cp dist/egg-timer-chrome.zip "egg-timer-chrome-${RELEASE_TAG}.zip"
+          gh release create "${RELEASE_TAG}" "egg-timer-chrome-${RELEASE_TAG}.zip" \
+            --title "Egg, exactly ${RELEASE_TAG}" \
+            --generate-notes
