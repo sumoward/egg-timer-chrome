@@ -16,10 +16,13 @@ for (const file of [manifest.background.service_worker, manifest.action.default_
 for (const file of await readdir(extension)) {
   if (file.endsWith('.js')) execFileSync(process.execPath, ['--check', path.join(extension, file)]);
 }
-const html = await readFile(path.join(extension, 'popup.html'), 'utf8');
-assert(!/\son\w+=|<script(?![^>]*\bsrc=)/i.test(html), 'Manifest V3 forbids inline scripts');
-for (const [, file] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
-  if (!file.startsWith('https://')) await access(path.join(extension, file));
+for (const page of ['popup.html', 'recipes.html']) {
+  const html = await readFile(path.join(extension, page), 'utf8');
+  assert(!/\son\w+=|<script(?![^>]*\bsrc=)/i.test(html), `Manifest V3 forbids inline scripts (${page})`);
+  for (const [, file] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
+    const target = file.split('#')[0];
+    if (target && !target.startsWith('https://')) await access(path.join(extension, target));
+  }
+  assert(!/<(?:script|link|img|audio|iframe)[^>]+(?:src|href)="https?:/i.test(html), `No remote code or assets (${page})`);
 }
-assert(!/<(?:script|link|img|audio|iframe)[^>]+(?:src|href)="https?:/i.test(html), 'No remote code or assets');
 console.log('Extension manifest, packaged assets, CSP and JavaScript syntax checked.');

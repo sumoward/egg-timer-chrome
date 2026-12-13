@@ -70,6 +70,9 @@ function render() {
   $('#reset').hidden = !isActive && !(state.status === 'done' && !cooling);
   $('#reset').textContent = state.status === 'done' && state.alerting ? 'Stop alarm' : 'Reset';
   $('#reset').setAttribute('aria-disabled', String(busy));
+  const recipeLabel = { soft:'Soft', medium:'Medium', hard:'Hard' }[state.preset] || 'Soft';
+  $('#recipe-link').href = `recipes.html#${state.preset}`;
+  $('#recipe-link').textContent = `${recipeLabel} egg recipes →`;
 }
 
 async function send(type, preset) {
