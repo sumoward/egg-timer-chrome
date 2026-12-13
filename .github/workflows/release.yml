@@ -29,5 +29,6 @@ jobs:
         run: |
           cp dist/egg-timer-chrome.zip "egg-timer-chrome-${RELEASE_TAG}.zip"
           gh release create "${RELEASE_TAG}" "egg-timer-chrome-${RELEASE_TAG}.zip" \
+            --verify-tag \
             --title "Egg, exactly ${RELEASE_TAG}" \
             --generate-notes
