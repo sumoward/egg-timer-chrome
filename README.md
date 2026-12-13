@@ -2,6 +2,8 @@
 
 [![Check extension](https://github.com/sumoward/egg-timer-chrome/actions/workflows/check.yml/badge.svg)](https://github.com/sumoward/egg-timer-chrome/actions/workflows/check.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-1f7a4c.svg)](LICENSE)
+[![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285f4.svg)](extension/manifest.json)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-1f7a4c.svg)](package.json)
 [![Wiki](https://img.shields.io/badge/Docs-Wiki-2b6777.svg)](https://github.com/sumoward/egg-timer-chrome/wiki)
 [![Learning Lab](https://img.shields.io/badge/Lab-sumoward.github.io-1f7a4c.svg)](https://sumoward.github.io)
 
@@ -9,11 +11,15 @@ A little Chrome extension for a better breakfast. Pick **soft**, **medium** or *
 
 **Day 1 of the egg timer collection.** Built with plain JavaScript, HTML and CSS: no framework, build step, remote assets, account or tracking.
 
+| Choose your egg | Live countdown | 2-min ice bath |
+| --- | --- | --- |
+| <img src="store/captures/01-ready.png" alt="Choose soft, medium, or hard preset" width="240" /> | <img src="store/captures/02-cooking.png" alt="Cooking countdown in progress" width="240" /> | <img src="store/captures/03-ice-bath.png" alt="2-minute ice bath countdown" width="240" /> |
+
 ## Try it in Chrome
 
-1. Download this repository: **Code → Download ZIP**, then extract it. On a pull request, choose its branch first (or use the ready-to-load ZIP supplied with the handoff).
+1. Download the latest `egg-timer-chrome-v*.zip` from [GitHub Releases](https://github.com/sumoward/egg-timer-chrome/releases) (or **Code → Download ZIP**) and extract it.
 2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and select the **extension** folder inside the extracted repository — the folder containing `manifest.json`. For the ready-to-load ZIP, select the extracted `egg-timer-chrome` folder instead.
+3. Click **Load unpacked** and select the extracted `egg-timer-chrome` folder (or the **extension** folder if you downloaded the repository source ZIP).
 4. Pin **Egg, exactly** from Chrome's extensions menu. Click the egg icon to cook.
 
 See [INSTALL.md](INSTALL.md) for details. No installation commands or Chrome Web Store account are needed. Chrome 120 or newer is required. This is an unpacked developer extension, not a Web Store release.
