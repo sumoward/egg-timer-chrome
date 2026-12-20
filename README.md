@@ -26,7 +26,7 @@ See [INSTALL.md](INSTALL.md) for details. No installation commands or Chrome Web
 
 ## Chrome Web Store publishing
 
-The [publisher kit](store/README.md) contains copy-ready listing text, screenshots, permission/privacy answers and submission steps. Run `npm run package:store` to build a store-upload ZIP with the manifest at its root and a separate kit for the publisher. **Do not upload the unpacked-install ZIP above to the store.** The public [privacy policy](PRIVACY.md) describes local storage and the absence of data collection. Publication still requires the owner's developer account, registration and Google review; no store listing is live yet.
+The [publisher kit](store/README.md) contains copy-ready listing text, screenshots, permission/privacy answers and submission steps. Run `npm run package:store` to build a store-upload ZIP with the manifest at its root and a separate kit for the publisher. **Do not upload the unpacked-install ZIP above to the store.** The public [privacy policy](https://sumoward.github.io/egg-timer-privacy.html) (also [PRIVACY.md](PRIVACY.md)) describes local storage and the absence of data collection. Use that URL in the Chrome Web Store dashboard and tick "I do not collect any user data". Publication still requires the owner's developer account, registration and Google review; no store listing is live yet.
 
 ## Consistent cooking times
 
