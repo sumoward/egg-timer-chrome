@@ -36,7 +36,7 @@ Use the homepage and support links in `LISTING.md`. Leave any demo-video field e
 
 Copy the single-purpose statement, each of the four permission explanations, remote-code answer, data-use answers and privacy URL from `PRIVACY-ANSWERS.md`. The extension makes no network requests and uses only local timer storage.
 
-**The privacy-policy PR must be merged before submission.** Open https://github.com/sumoward/egg-timer-chrome/blob/master/PRIVACY.md while signed out to verify the policy is public. Do not paste a private PR link as the privacy policy.
+Open https://sumoward.github.io/egg-timer-site/privacy.html while signed out to verify the policy is public before using it in the dashboard. Do not paste a private PR link as the privacy policy.
 
 ## 5. Distribution and review
 
