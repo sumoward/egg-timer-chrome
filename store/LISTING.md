@@ -43,7 +43,7 @@ Enjoying it? An optional “Buy me a coffee” link in the popup supports develo
 | Category | Choose the closest timer/utility category offered in the current dashboard (Tools, where available). |
 | Homepage | https://github.com/sumoward/egg-timer-chrome |
 | Support | https://github.com/sumoward/egg-timer-chrome/issues |
-| Privacy policy | https://github.com/sumoward/egg-timer-chrome/blob/master/PRIVACY.md |
+| Privacy policy | https://sumoward.github.io/egg-timer-site/privacy.html |
 | Launch model | Free; no ads, paid upgrades or purchases implemented. |
 
 The privacy URL becomes available when this preparation PR is merged into the public repository's `master` branch. Verify it opens while signed out before submitting.

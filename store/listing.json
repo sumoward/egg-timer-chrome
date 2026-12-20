@@ -4,7 +4,7 @@
   "language": "English",
   "homepage_url": "https://github.com/sumoward/egg-timer-chrome",
   "support_url": "https://github.com/sumoward/egg-timer-chrome/issues",
-  "privacy_policy_url": "https://github.com/sumoward/egg-timer-chrome/blob/master/PRIVACY.md",
+  "privacy_policy_url": "https://sumoward.github.io/egg-timer-site/privacy.html",
   "single_purpose": "Help users time boiled eggs, from a selected cooking preset through an explicitly started two-minute ice bath, with local countdowns and completion alerts.",
   "remote_code": false,
   "collects_user_data": false,

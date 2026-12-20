@@ -30,6 +30,6 @@ Review and accept the dashboard's required limited-use certifications if they ma
 
 ## Privacy policy URL
 
-https://github.com/sumoward/egg-timer-chrome/blob/master/PRIVACY.md
+https://sumoward.github.io/egg-timer-site/privacy.html
 
-This public page is supplied by this PR. Merge first, then open the URL signed out to confirm that it is reachable.
+Open the URL while signed out to confirm it is reachable before using it in the dashboard.
